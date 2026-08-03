@@ -27,7 +27,7 @@ Yes, port 8500. If you know, you know. (It has been the Adobe ColdFusion built-i
 
 ## How it works
 
-There are only five files, and none of them contain view engine code.
+There are only a handful of files, and none of them contain view engine code.
 
 1. **The dependency.** [pom.xml](pom.xml) adds one starter next to `spring-boot-starter-webmvc`:
 
@@ -47,9 +47,12 @@ There are only five files, and none of them contain view engine code.
 
 4. **A real CFML template.** [home.cfm](src/main/resources/templates/home.cfm) uses `<cfoutput>`, `<cfif>`, `<cfloop>`, `<cfset>`, plus built-ins like `encodeForHTML()`, `dateTimeFormat()`, `now()`, and `arrayLen()`. They all work out of the box.
 
+5. **Layouts via `<cfinclude>`.** The page is wrapped classic-CF style: [home.cfm](src/main/resources/templates/home.cfm) includes [layout/header.cfm](src/main/resources/templates/layout/header.cfm) and [layout/footer.cfm](src/main/resources/templates/layout/footer.cfm). Relative include paths resolve from the including template, and includes share the `variables` scope, so the header can render `#title#` from the controller's model. The layout pulls in Tailwind CSS 4 via its browser CDN build (fine for a demo; use the Tailwind CLI for production).
+
 ## Gotchas found along the way
 
 - **`##` escaping only applies inside `<cfoutput>`.** A `#` in a plain CSS or HTML block outside `cfoutput` is literal, same as classic CF. Escaping it there prints a double `#`.
+- **Date masks are Java patterns, not classic CF masks.** `dateTimeFormat(now(), "h:nn:ss tt")` fails with "Unknown pattern letter: t", and `nn` means nanoseconds. Core BoxLang uses Java `DateTimeFormatter` letters, so write `h:mm:ss a`. The `bx-compat-cfml` module is what restores the old CF masks.
 - **BoxLang creates a `.boxlang/` directory** (logs, caches, config) in the working directory at runtime. It is gitignored here.
 - **The starter needs Java 21+ and documents Spring Boot 3.4+.** It works on Boot 4 too (see below).
 
@@ -66,7 +69,7 @@ The BoxLang starter itself needed no changes, even though its docs only claim Bo
 
 This is deliberately a view layer only. Spring owns the controllers, data access, security, and dependency injection. There is no `cfquery`, no `Application.cfc`, and no session scope in the templates. Think of it as a migration on-ramp: port a CF app's backend to Spring and keep the templates familiar.
 
-Not yet tested: the `bx-compat-cfml` module for stricter Adobe/Lucee behavior, and `<cfinclude>` for layouts.
+Not yet tested: the `bx-compat-cfml` module for stricter Adobe/Lucee behavior (the date mask gotcha above is exactly what it fixes).
 
 ## Links
 
