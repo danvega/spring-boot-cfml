@@ -51,13 +51,22 @@ There are only five files, and none of them contain view engine code.
 
 - **`##` escaping only applies inside `<cfoutput>`.** A `#` in a plain CSS or HTML block outside `cfoutput` is literal, same as classic CF. Escaping it there prints a double `#`.
 - **BoxLang creates a `.boxlang/` directory** (logs, caches, config) in the working directory at runtime. It is gitignored here.
-- **The starter needs Spring Boot 3.4+ and Java 21+.** This repo uses Boot 3.5.x.
+- **The starter needs Java 21+ and documents Spring Boot 3.4+.** It works on Boot 4 too (see below).
+
+## Spring Boot 4
+
+The `main` branch uses Spring Boot 3.5.x. The `boot4` branch runs the same app on Spring Boot 4.1.0, and the upgrade was a two-line diff:
+
+1. Bump the parent version to `4.1.0`.
+2. Rename `spring-boot-starter-web` to `spring-boot-starter-webmvc` (Boot 4 split auto-configuration into modules and renamed this starter).
+
+The BoxLang starter itself needed no changes. Startup logs one harmless warning: the starter's auto-configuration references `WebMvcAutoConfiguration` at its old Boot 3 package location, so Spring ignores that ordering hint on Boot 4. Resolver priority is still controlled by the `boxlang.view-resolver-order` property, and rendering works exactly the same.
 
 ## Scope
 
 This is deliberately a view layer only. Spring owns the controllers, data access, security, and dependency injection. There is no `cfquery`, no `Application.cfc`, and no session scope in the templates. Think of it as a migration on-ramp: port a CF app's backend to Spring and keep the templates familiar.
 
-Not yet tested: Spring Boot 4, the `bx-compat-cfml` module for stricter Adobe/Lucee behavior, and `<cfinclude>` for layouts.
+Not yet tested: the `bx-compat-cfml` module for stricter Adobe/Lucee behavior, and `<cfinclude>` for layouts.
 
 ## Links
 
