@@ -29,7 +29,7 @@ Yes, port 8500. If you know, you know. (It has been the Adobe ColdFusion built-i
 
 There are only five files, and none of them contain view engine code.
 
-1. **The dependency.** [pom.xml](pom.xml) adds one starter next to `spring-boot-starter-web`:
+1. **The dependency.** [pom.xml](pom.xml) adds one starter next to `spring-boot-starter-webmvc`:
 
     ```xml
     <dependency>
@@ -55,12 +55,12 @@ There are only five files, and none of them contain view engine code.
 
 ## Spring Boot 4
 
-The `main` branch uses Spring Boot 3.5.x. The `boot4` branch runs the same app on Spring Boot 4.1.0, and the upgrade was a two-line diff:
+This app runs on Spring Boot 4.1.0. It started on Boot 3.5.x, and the upgrade was a two-line diff:
 
 1. Bump the parent version to `4.1.0`.
 2. Rename `spring-boot-starter-web` to `spring-boot-starter-webmvc` (Boot 4 split auto-configuration into modules and renamed this starter).
 
-The BoxLang starter itself needed no changes. Startup logs one harmless warning: the starter's auto-configuration references `WebMvcAutoConfiguration` at its old Boot 3 package location, so Spring ignores that ordering hint on Boot 4. Resolver priority is still controlled by the `boxlang.view-resolver-order` property, and rendering works exactly the same.
+The BoxLang starter itself needed no changes, even though its docs only claim Boot 3.4+. Startup logs one harmless warning: the starter's auto-configuration references `WebMvcAutoConfiguration` at its old Boot 3 package location, so Spring ignores that ordering hint on Boot 4. Resolver priority is still controlled by the `boxlang.view-resolver-order` property, and rendering works exactly the same.
 
 ## Scope
 
